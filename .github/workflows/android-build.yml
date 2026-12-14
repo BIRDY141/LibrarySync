@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ feat/ubisoft-achievements ]
+    branches: [ main ]
 
 jobs:
   build:
