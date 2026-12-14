@@ -22,7 +22,10 @@ val generateEpicSecret by tasks.registering {
     doLast {
         val dir = outputDir.get().asFile.resolve("com/example/librarysync/data")
         dir.mkdirs()
-        val escaped = secret.replace("\\", "\\\\").replace("\"", "\\\"")
+        val escaped = secret.trim()
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("$", "\\$")
         dir.resolve("EpicBuildSecret.kt").writeText(
             "package com.example.librarysync.data\n\n" +
                 "/** Generated at build time. Empty unless the build was given a secret. */\n" +
