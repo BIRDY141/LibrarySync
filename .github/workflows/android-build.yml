@@ -1,0 +1,41 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ feat/ubisoft-achievements ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the Epic secret is present
+        env:
+          EPIC_CLIENT_SECRET: ${{ secrets.EPIC_CLIENT_SECRET }}
+        run: |
+          if [ -z "$EPIC_CLIENT_SECRET" ]; then
+            echo "::error::The repository secret EPIC_CLIENT_SECRET is missing. Epic sign-in would ship without a secret, so this build stops here."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the debug APK with the Epic secret injected
+        env:
+          EPIC_CLIENT_SECRET: ${{ secrets.EPIC_CLIENT_SECRET }}
+        run: ./gradlew :androidApp:assembleDebug
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: librarysync-debug-apk
+          path: androidApp/build/outputs/apk/debug/androidApp-debug.apk
